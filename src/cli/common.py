@@ -27,6 +27,15 @@ def load_input(path, *, command=None):
             if not model_path.is_file():
                 raise FileNotFoundError(f'model_file does not exist: {model_path}')
     config = RunConfig(target_name=payload.get('target_name'), model_path=model_path)
+    medium_file = payload.get('medium_file')
+    if medium_file is not None:
+        if not isinstance(medium_file, str) or not medium_file.strip():
+            raise ValueError('medium_file must be a nonempty string')
+        medium = Path(medium_file.strip()).expanduser()
+        medium_path = (medium if medium.is_absolute() else ROOT / medium).resolve()
+        if not medium_path.is_file():
+            raise FileNotFoundError(f'medium_file does not exist: {medium_path}')
+        config.medium_path = medium_path
     config.genome_file = resolve_genome_path(payload.get('genome_file'), config.root_dir)
     config.codon_transformer_organism = payload.get('codon_transformer_organism')
     return config
