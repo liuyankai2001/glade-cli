@@ -22,6 +22,7 @@ import re
 import time
 from collections import OrderedDict
 from dataclasses import dataclass, field, replace
+from http.client import IncompleteRead
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 from urllib.error import HTTPError, URLError
@@ -597,7 +598,7 @@ class KeggRestClient:
                 if self.request_sleep_seconds > 0:
                     time.sleep(self.request_sleep_seconds)
                 return text
-            except (HTTPError, URLError, TimeoutError, ConnectionError) as exc:
+            except (HTTPError, URLError, TimeoutError, ConnectionError, IncompleteRead) as exc:
                 last_error = exc
                 time.sleep(attempt)
 
